@@ -4,7 +4,7 @@
 //! Displaying a variable length list is achieved using a [Vec] `FlexSequence`.
 
 use winit::error::EventLoopError;
-use xilem::view::{Axis, MainAxisAlignment, button, flex, prose};
+use xilem::view::{Axis, MainAxisAlignment, button, flex, prose, virtual_scroll};
 use xilem::{EventLoop, WidgetView, WindowOptions, Xilem};
 
 #[derive(Default)]
@@ -13,16 +13,17 @@ struct AppState {
 }
 
 fn app_logic(state: &mut AppState) -> impl WidgetView<AppState> + use<> {
-    // A vector (Vec) of views can be used as part of a `flex`'s children, allowing collections of dynamic length to be displayed.
-    let list = (0..state.count)
-        .map(|n| prose(format!("item #{n}")))
-        .collect::<Vec<_>>();
-
     flex((
         // Even when a `Vec` is used for the children, other widgets can be included by putting them in a
         // tuple of children alongside the vector.
         button("more", |appstate: &mut AppState| appstate.count += 1),
-        list,
+        virtual_scroll(
+            0..state.count as i64,
+            |_state: &mut AppState, idx: i64| {
+                prose(format!("🔒💬 item #{idx} Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet."))
+            }
+        ),
+        button("less", |appstate: &mut AppState| appstate.count -= 1),
     ))
     .direction(Axis::Vertical) // Top to Bottom
     // We can control alignment of the elements in the flexbox
